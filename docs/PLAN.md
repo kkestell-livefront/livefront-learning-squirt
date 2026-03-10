@@ -14,10 +14,11 @@ Workflow:
 
 1. Carefully review this file, and docs/SPEC.md.
 2. Complete the implementation work for the phase. Do not work ahead.
-3. Update this plan and/or docs/SPEC.md with any changes to correct mistakes, typos, or oversights discovered.
-4. Ensure that all tests pass and examples run and produce the expected output.
-5. Run biome for formatting and linting and fix any issues found.
-6. Write a commit message following the 7 rules of great commit messages. Do not include any Claude attribution in your commit message (no free advertising).
+3. Add JSDoc comments to all exported symbols (functions, classes, interfaces, type aliases). Keep them concise — one line is ideal.
+4. Update this plan and/or docs/SPEC.md with any changes to correct mistakes, typos, or oversights discovered.
+5. Ensure that all tests pass and examples run and produce the expected output.
+6. Run biome for formatting and linting and fix any issues found.
+7. Write a commit message following the 7 rules of great commit messages. Do not include any Claude attribution in your commit message (no free advertising).
 
 Commands: `bun test`, `bun run lint`, `bun run format`, `bun run start`
 
@@ -257,7 +258,7 @@ class ReturnSignal { constructor(public value: Value) {} }
 
 ### Phase 2: Noop End-to-End Pipeline
 
-- [ ] Complete
+- [x] Complete
 
 **Goal**: Full pipeline wired together with stubs. `bun run src/index.ts examples/empty.pl` exits cleanly with no output.
 
