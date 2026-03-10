@@ -1,3 +1,5 @@
+import { LexError } from "./errors.ts";
+
 /** Every kind of token the lexer can produce. */
 export type TokenKind =
   | "NUMBER"
@@ -42,7 +44,102 @@ export interface Token {
   col: number;
 }
 
+/** Maps keyword strings to their token kinds. */
+const KEYWORDS = new Map<string, TokenKind>([
+  ["true", "TRUE"],
+  ["false", "FALSE"],
+  ["int", "INT"],
+  ["bool", "BOOL"],
+  ["fn", "FN"],
+  ["return", "RETURN"],
+  ["if", "IF"],
+  ["else", "ELSE"],
+  ["while", "WHILE"],
+  ["print", "PRINT"],
+]);
+
+function isDigit(ch: string): boolean {
+  return ch >= "0" && ch <= "9";
+}
+
+function isAlpha(ch: string): boolean {
+  return (ch >= "a" && ch <= "z") || (ch >= "A" && ch <= "Z") || ch === "_";
+}
+
+function isAlphaNumeric(ch: string): boolean {
+  return isAlpha(ch) || isDigit(ch);
+}
+
 /** Converts source code into a flat array of tokens, ending with EOF. */
-export function tokenize(_source: string): Token[] {
-  return [{ kind: "EOF", value: "", line: 1, col: 1 }];
+export function tokenize(source: string): Token[] {
+  const tokens: Token[] = [];
+  let pos = 0;
+  let line = 1;
+  let col = 1;
+
+  while (pos < source.length) {
+    const ch = source.charAt(pos);
+
+    // Skip whitespace
+    if (ch === " " || ch === "\t" || ch === "\r") {
+      pos++;
+      col++;
+      continue;
+    }
+    if (ch === "\n") {
+      pos++;
+      line++;
+      col = 1;
+      continue;
+    }
+
+    // Skip line comments
+    if (ch === "/" && source.charAt(pos + 1) === "/") {
+      while (pos < source.length && source.charAt(pos) !== "\n") {
+        pos++;
+      }
+      continue;
+    }
+
+    const startLine = line;
+    const startCol = col;
+
+    // Numbers
+    if (isDigit(ch)) {
+      let value = "";
+      while (pos < source.length && isDigit(source.charAt(pos))) {
+        value += source.charAt(pos);
+        pos++;
+        col++;
+      }
+      tokens.push({ kind: "NUMBER", value, line: startLine, col: startCol });
+      continue;
+    }
+
+    // Identifiers and keywords
+    if (isAlpha(ch)) {
+      let value = "";
+      while (pos < source.length && isAlphaNumeric(source.charAt(pos))) {
+        value += source.charAt(pos);
+        pos++;
+        col++;
+      }
+      const kind = KEYWORDS.get(value) ?? "IDENT";
+      tokens.push({ kind, value, line: startLine, col: startCol });
+      continue;
+    }
+
+    // Semicolon
+    if (ch === ";") {
+      tokens.push({ kind: "SEMI", value: ";", line: startLine, col: startCol });
+      pos++;
+      col++;
+      continue;
+    }
+
+    throw new LexError(startLine, startCol, `Unexpected character '${ch}'`);
+  }
+
+  tokens.push({ kind: "EOF", value: "", line, col });
+  return tokens;
 }

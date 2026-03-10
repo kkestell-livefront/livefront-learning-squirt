@@ -3,7 +3,7 @@
  * walking nodes, using an Environment chain for variable scoping.
  */
 
-import type { Program } from "./ast.ts";
+import type { Expr, Program, Stmt } from "./ast.ts";
 import { RuntimeError } from "./errors.ts";
 
 /** Runtime values are either integers or booleans. */
@@ -59,7 +59,39 @@ export class Interpreter {
     this.outputFn = outputFn ?? console.log;
   }
 
-  run(_program: Program): void {
-    // stub: does nothing
+  /** Executes a type-checked program. */
+  run(program: Program): void {
+    for (const stmt of program.body) {
+      this.executeStmt(stmt);
+    }
+  }
+
+  /** Dispatches a statement to its handler. */
+  private executeStmt(stmt: Stmt): void {
+    switch (stmt.kind) {
+      case "Print":
+        this.outputFn(String(this.evalExpr(stmt.expr)));
+        break;
+      default:
+        throw new RuntimeError(
+          stmt.line,
+          stmt.col,
+          `Unexpected statement kind '${stmt.kind}'`,
+        );
+    }
+  }
+
+  /** Evaluates an expression and returns its runtime value. */
+  private evalExpr(expr: Expr): Value {
+    switch (expr.kind) {
+      case "NumberLit":
+        return expr.value;
+      default:
+        throw new RuntimeError(
+          expr.line,
+          expr.col,
+          `Unexpected expression kind '${expr.kind}'`,
+        );
+    }
   }
 }

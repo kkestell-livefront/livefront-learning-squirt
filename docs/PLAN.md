@@ -285,7 +285,7 @@ class ReturnSignal { constructor(public value: Value) {} }
 
 ### Phase 3: Integer Literals + Print (First Real Vertical Slice)
 
-- [ ] Complete
+- [x] Complete
 
 **Goal**: `print 42;` works end-to-end. Real logic in all four phases.
 
@@ -298,6 +298,8 @@ class ReturnSignal { constructor(public value: Value) {} }
 **Interpreter** (`src/interpreter.ts`): `run()` iterates body, `executeStmt()` for Print calls `outputFn`, `evalExpr()` for NumberLit returns value.
 
 **New files**: `examples/hello.pl` (`print 42;`), `tests/lexer.test.ts`, `tests/parser.test.ts`, `tests/interpreter.test.ts`
+
+**Notes**: Added `files.includes` to `biome.json` to scope linting to `src/` and `tests/` only. Used `charAt()` in the lexer to avoid non-null assertions on string indexing (Biome's `noNonNullAssertion` rule). Used `as Token` cast in parser's `peek()`/`advance()` (safe due to EOF sentinel).
 
 **Verify**: `bun run src/index.ts examples/hello.pl` prints `42`.
 
