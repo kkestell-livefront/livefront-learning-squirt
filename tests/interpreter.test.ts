@@ -73,4 +73,75 @@ describe("interpreter", () => {
     const err = runError("print 10 / 0;");
     expect(err).toBeInstanceOf(RuntimeError);
   });
+
+  test("variable assignment and retrieval", () => {
+    expect(run("x = 42; print x;")).toEqual(["42"]);
+  });
+
+  test("variable reassignment", () => {
+    expect(run("x = 1; x = 2; print x;")).toEqual(["2"]);
+  });
+
+  test("variable in expression", () => {
+    expect(run("x = 10; print x + 5;")).toEqual(["15"]);
+  });
+
+  test("multiple variables", () => {
+    expect(run("x = 3; y = 4; print x + y;")).toEqual(["7"]);
+  });
+
+  test("boolean literal true", () => {
+    expect(run("print true;")).toEqual(["true"]);
+  });
+
+  test("boolean literal false", () => {
+    expect(run("print false;")).toEqual(["false"]);
+  });
+
+  test("comparison <", () => {
+    expect(run("print 1 < 2;")).toEqual(["true"]);
+    expect(run("print 2 < 1;")).toEqual(["false"]);
+  });
+
+  test("comparison >", () => {
+    expect(run("print 2 > 1;")).toEqual(["true"]);
+    expect(run("print 1 > 2;")).toEqual(["false"]);
+  });
+
+  test("equality ==", () => {
+    expect(run("print 1 == 1;")).toEqual(["true"]);
+    expect(run("print 1 == 2;")).toEqual(["false"]);
+    expect(run("print true == true;")).toEqual(["true"]);
+    expect(run("print true == false;")).toEqual(["false"]);
+  });
+
+  test("inequality !=", () => {
+    expect(run("print 1 != 2;")).toEqual(["true"]);
+    expect(run("print 1 != 1;")).toEqual(["false"]);
+  });
+
+  test("logical && with short-circuit", () => {
+    expect(run("print true && true;")).toEqual(["true"]);
+    expect(run("print true && false;")).toEqual(["false"]);
+    expect(run("print false && true;")).toEqual(["false"]);
+  });
+
+  test("logical || with short-circuit", () => {
+    expect(run("print false || true;")).toEqual(["true"]);
+    expect(run("print false || false;")).toEqual(["false"]);
+    expect(run("print true || false;")).toEqual(["true"]);
+  });
+
+  test("unary !", () => {
+    expect(run("print !true;")).toEqual(["false"]);
+    expect(run("print !false;")).toEqual(["true"]);
+  });
+
+  test("boolean variable", () => {
+    expect(run("x = true; print x;")).toEqual(["true"]);
+  });
+
+  test("complex boolean expression", () => {
+    expect(run("x = 4; print (x / 2) * 2 == x;")).toEqual(["true"]);
+  });
 });

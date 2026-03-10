@@ -37,14 +37,14 @@ export class Environment {
   }
 
   /** Returns the value of a variable, walking up the scope chain. */
-  get(name: string): Value {
+  get(name: string, line: number, col: number): Value {
     if (this.vars.has(name)) {
       return this.vars.get(name) as Value;
     }
     if (this.parent) {
-      return this.parent.get(name);
+      return this.parent.get(name, line, col);
     }
-    throw new RuntimeError(0, 0, `Undefined variable '${name}'`);
+    throw new RuntimeError(line, col, `Undefined variable '${name}'`);
   }
 }
 
@@ -61,16 +61,20 @@ export class Interpreter {
 
   /** Executes a type-checked program. */
   run(program: Program): void {
+    const env = new Environment();
     for (const stmt of program.body) {
-      this.executeStmt(stmt);
+      this.executeStmt(env, stmt);
     }
   }
 
   /** Dispatches a statement to its handler. */
-  private executeStmt(stmt: Stmt): void {
+  private executeStmt(env: Environment, stmt: Stmt): void {
     switch (stmt.kind) {
       case "Print":
-        this.outputFn(String(this.evalExpr(stmt.expr)));
+        this.outputFn(String(this.evalExpr(env, stmt.expr)));
+        break;
+      case "Assign":
+        env.set(stmt.name, this.evalExpr(env, stmt.expr));
         break;
       default:
         throw new RuntimeError(
@@ -82,41 +86,20 @@ export class Interpreter {
   }
 
   /** Evaluates an expression and returns its runtime value. */
-  private evalExpr(expr: Expr): Value {
+  private evalExpr(env: Environment, expr: Expr): Value {
     switch (expr.kind) {
       case "NumberLit":
         return expr.value;
-      case "Binary": {
-        const left = this.evalExpr(expr.left) as number;
-        const right = this.evalExpr(expr.right) as number;
-        switch (expr.op) {
-          case "+":
-            return left + right;
-          case "-":
-            return left - right;
-          case "*":
-            return left * right;
-          case "/":
-            if (right === 0) {
-              throw new RuntimeError(expr.line, expr.col, "Division by zero");
-            }
-            return Math.trunc(left / right);
-          default:
-            throw new RuntimeError(
-              expr.line,
-              expr.col,
-              `Unknown operator '${expr.op}'`,
-            );
-        }
-      }
+      case "BoolLit":
+        return expr.value;
+      case "Variable":
+        return env.get(expr.name, expr.line, expr.col);
+      case "Binary":
+        return this.evalBinary(env, expr);
       case "Unary": {
-        const val = this.evalExpr(expr.expr) as number;
-        if (expr.op === "-") return -val;
-        throw new RuntimeError(
-          expr.line,
-          expr.col,
-          `Unknown unary operator '${expr.op}'`,
-        );
+        const val = this.evalExpr(env, expr.expr);
+        if (expr.op === "-") return -(val as number);
+        return !(val as boolean);
       }
       default:
         throw new RuntimeError(
@@ -124,6 +107,49 @@ export class Interpreter {
           expr.col,
           `Unexpected expression kind '${expr.kind}'`,
         );
+    }
+  }
+
+  /** Evaluates a binary expression, with short-circuit for && and ||. */
+  private evalBinary(
+    env: Environment,
+    expr: Extract<Expr, { kind: "Binary" }>,
+  ): Value {
+    // Short-circuit logical operators
+    if (expr.op === "&&") {
+      const left = this.evalExpr(env, expr.left) as boolean;
+      if (!left) return false;
+      return this.evalExpr(env, expr.right) as boolean;
+    }
+    if (expr.op === "||") {
+      const left = this.evalExpr(env, expr.left) as boolean;
+      if (left) return true;
+      return this.evalExpr(env, expr.right) as boolean;
+    }
+
+    const left = this.evalExpr(env, expr.left);
+    const right = this.evalExpr(env, expr.right);
+
+    switch (expr.op) {
+      case "+":
+        return (left as number) + (right as number);
+      case "-":
+        return (left as number) - (right as number);
+      case "*":
+        return (left as number) * (right as number);
+      case "/":
+        if (right === 0) {
+          throw new RuntimeError(expr.line, expr.col, "Division by zero");
+        }
+        return Math.trunc((left as number) / (right as number));
+      case "<":
+        return (left as number) < (right as number);
+      case ">":
+        return (left as number) > (right as number);
+      case "==":
+        return left === right;
+      case "!=":
+        return left !== right;
     }
   }
 }

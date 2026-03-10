@@ -4,6 +4,12 @@ import type { Token, TokenKind } from "./lexer.ts";
 
 /** Operator precedence and associativity for binary operators. */
 const PREC_TABLE = new Map<TokenKind, { prec: number; assoc: "left" }>([
+  ["OR", { prec: 1, assoc: "left" }],
+  ["AND", { prec: 2, assoc: "left" }],
+  ["EQEQ", { prec: 3, assoc: "left" }],
+  ["NEQ", { prec: 3, assoc: "left" }],
+  ["LT", { prec: 4, assoc: "left" }],
+  ["GT", { prec: 4, assoc: "left" }],
   ["PLUS", { prec: 5, assoc: "left" }],
   ["MINUS", { prec: 5, assoc: "left" }],
   ["STAR", { prec: 6, assoc: "left" }],
@@ -12,6 +18,12 @@ const PREC_TABLE = new Map<TokenKind, { prec: number; assoc: "left" }>([
 
 /** Maps token kinds to their corresponding binary operator strings. */
 const TOKEN_TO_BINOP = new Map<TokenKind, BinaryExpr["op"]>([
+  ["OR", "||"],
+  ["AND", "&&"],
+  ["EQEQ", "=="],
+  ["NEQ", "!="],
+  ["LT", "<"],
+  ["GT", ">"],
   ["PLUS", "+"],
   ["MINUS", "-"],
   ["STAR", "*"],
@@ -72,6 +84,20 @@ export function parse(tokens: Token[]): Program {
       return { kind: "Print", expr, line: token.line, col: token.col };
     }
 
+    if (token.kind === "IDENT" && tokens[current + 1]?.kind === "ASSIGN") {
+      const name = advance();
+      advance(); // consume '='
+      const expr = parseExpr();
+      expect("SEMI", "Expected ';' after assignment");
+      return {
+        kind: "Assign",
+        name: name.value,
+        expr,
+        line: name.line,
+        col: name.col,
+      };
+    }
+
     throw new ParseError(
       token.line,
       token.col,
@@ -106,13 +132,18 @@ export function parse(tokens: Token[]): Program {
     return left;
   }
 
-  /** Parses a unary prefix expression (currently just `-`). */
+  /** Parses a unary prefix expression (`-` or `!`). */
   function parseUnary(): Expr {
     const token = peek();
     if (token.kind === "MINUS") {
       advance();
       const expr = parseUnary();
       return { kind: "Unary", op: "-", expr, line: token.line, col: token.col };
+    }
+    if (token.kind === "BANG") {
+      advance();
+      const expr = parseUnary();
+      return { kind: "Unary", op: "!", expr, line: token.line, col: token.col };
     }
     return parsePrimary();
   }
@@ -126,6 +157,26 @@ export function parse(tokens: Token[]): Program {
       return {
         kind: "NumberLit",
         value: Number(token.value),
+        line: token.line,
+        col: token.col,
+      };
+    }
+
+    if (token.kind === "TRUE" || token.kind === "FALSE") {
+      advance();
+      return {
+        kind: "BoolLit",
+        value: token.kind === "TRUE",
+        line: token.line,
+        col: token.col,
+      };
+    }
+
+    if (token.kind === "IDENT") {
+      advance();
+      return {
+        kind: "Variable",
+        name: token.value,
         line: token.line,
         col: token.col,
       };

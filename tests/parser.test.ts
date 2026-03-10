@@ -1,9 +1,12 @@
 import { describe, expect, test } from "bun:test";
 import type {
+  AssignStmt,
   BinaryExpr,
+  BoolLit,
   NumberLit,
   PrintStmt,
   UnaryExpr,
+  Variable,
 } from "../src/ast.ts";
 import { ParseError } from "../src/errors.ts";
 import { tokenize } from "../src/lexer.ts";
@@ -108,5 +111,75 @@ describe("parse", () => {
 
   test("missing closing paren throws ParseError", () => {
     expect(() => parseSource("print (1 + 2;")).toThrow(ParseError);
+  });
+
+  test("assignment statement", () => {
+    const ast = parseSource("x = 42;");
+    expect(ast.body).toHaveLength(1);
+    const stmt = ast.body[0] as AssignStmt;
+    expect(stmt.kind).toBe("Assign");
+    expect(stmt.name).toBe("x");
+    expect((stmt.expr as NumberLit).value).toBe(42);
+  });
+
+  test("boolean literal true", () => {
+    const ast = parseSource("print true;");
+    const stmt = ast.body[0] as PrintStmt;
+    const lit = stmt.expr as BoolLit;
+    expect(lit.kind).toBe("BoolLit");
+    expect(lit.value).toBe(true);
+  });
+
+  test("boolean literal false", () => {
+    const ast = parseSource("print false;");
+    const stmt = ast.body[0] as PrintStmt;
+    const lit = stmt.expr as BoolLit;
+    expect(lit.kind).toBe("BoolLit");
+    expect(lit.value).toBe(false);
+  });
+
+  test("variable reference in expression", () => {
+    const ast = parseSource("print x;");
+    const stmt = ast.body[0] as PrintStmt;
+    const v = stmt.expr as Variable;
+    expect(v.kind).toBe("Variable");
+    expect(v.name).toBe("x");
+  });
+
+  test("unary not", () => {
+    const ast = parseSource("print !true;");
+    const stmt = ast.body[0] as PrintStmt;
+    const expr = stmt.expr as UnaryExpr;
+    expect(expr.kind).toBe("Unary");
+    expect(expr.op).toBe("!");
+    expect((expr.expr as BoolLit).value).toBe(true);
+  });
+
+  test("full precedence: 1 + 2 == 3 && true || false", () => {
+    const ast = parseSource("print 1 + 2 == 3 && true || false;");
+    const stmt = ast.body[0] as PrintStmt;
+    // Should parse as: ((((1+2) == 3) && true) || false)
+    const or = stmt.expr as BinaryExpr;
+    expect(or.op).toBe("||");
+    const and = or.left as BinaryExpr;
+    expect(and.op).toBe("&&");
+    const eq = and.left as BinaryExpr;
+    expect(eq.op).toBe("==");
+    const add = eq.left as BinaryExpr;
+    expect(add.op).toBe("+");
+  });
+
+  test("comparison operators", () => {
+    const ast = parseSource("print 1 < 2;");
+    const stmt = ast.body[0] as PrintStmt;
+    const expr = stmt.expr as BinaryExpr;
+    expect(expr.op).toBe("<");
+  });
+
+  test("assignment with expression", () => {
+    const ast = parseSource("x = 1 + 2 == 3;");
+    const stmt = ast.body[0] as AssignStmt;
+    expect(stmt.kind).toBe("Assign");
+    expect((stmt.expr as BinaryExpr).op).toBe("==");
   });
 });

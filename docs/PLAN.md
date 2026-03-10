@@ -330,22 +330,24 @@ class ReturnSignal { constructor(public value: Value) {} }
 
 ### Phase 5: Variables + Booleans + Comparisons + Logic
 
-- [ ] Complete
+- [x] Complete
 
 **Goal**: Variables via assignment, boolean literals, comparison and logical operators. Semantic analysis meaningfully type-checks.
 
-**Lexer**: add `ASSIGN`, `EQEQ`, `NEQ`, `LT`, `GT`, `AND`, `OR`, `BANG`, `TRUE`, `FALSE`, `IDENT`. Two-char token lookahead (`==`, `!=`, `&&`, `||`).
+**Lexer**: add `ASSIGN`, `EQEQ`, `NEQ`, `LT`, `GT`, `AND`, `OR`, `BANG`. Two-char token lookahead (`==`, `!=`, `&&`, `||`). Lone `&` and `|` produce `LexError`.
 
-**Parser**: `AssignStmt` (IDENT + ASSIGN lookahead), precedence levels 1-4 in the table, `BoolLit` and `Variable` in primary, unary `!`.
+**Parser**: `AssignStmt` (IDENT + ASSIGN lookahead via `tokens[current + 1]`), precedence levels 1-4 in the table, `BoolLit` and `Variable` in primary, unary `!`.
 
-**Semantic**: variable tracking (first assign infers type, subsequent checks match). Variable lookup (error if undefined). Type rules for comparisons and logical ops. `BoolLit` resolves to `"bool"`.
+**Semantic**: Rewrote to integrate `SymbolTable`. Variable tracking (first assign infers type, subsequent checks match). Variable lookup (error if undefined). Operator-specific type rules: arithmetic requires `int`→`int`, comparisons require `int`→`bool`, equality requires matching types→`bool`, logical requires `bool`→`bool`. Unary `-` requires `int`, `!` requires `bool`.
 
-**Interpreter**: `Environment.set/get/define`. Assignment execution, variable evaluation, comparison/logical eval, short-circuit `&&`/`||`, unary `!`.
+**Interpreter**: `Environment.get` now takes `line`/`col` for error reporting. `run()` creates a global `Environment` and threads it through `executeStmt`/`evalExpr`. Added `evalBinary()` helper with short-circuit `&&`/`||`. Assignment execution, variable evaluation, comparison/logical eval, unary `!`.
 
 **New files**: `examples/boolean.pl`, `tests/semantic.test.ts`
-**Tests**: two-char tokens, identifier vs keyword, assignment parsing, full precedence, undefined variable error, type mismatch, short-circuit.
+**Tests**: two-char tokens, identifier vs keyword, assignment parsing, full precedence, undefined variable error, type mismatch, short-circuit, boolean literals, comparison operators.
 
-**Verify**: `bun run src/index.ts examples/boolean.pl` works.
+**Notes**: `IDENT` and keywords (`TRUE`, `FALSE`) were already handled in the lexer from Phase 3. The `void match;` suppression is kept since `match()` remains unused until Phase 6.
+
+**Verify**: `bun run src/index.ts examples/boolean.pl` prints `true` four times.
 
 ---
 

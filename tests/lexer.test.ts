@@ -156,6 +156,56 @@ describe("tokenize", () => {
     ]);
   });
 
+  test("two-char tokens: == != && ||", () => {
+    expect(kinds(tokenize("== != && ||"))).toEqual([
+      "EQEQ",
+      "NEQ",
+      "AND",
+      "OR",
+      "EOF",
+    ]);
+  });
+
+  test("single-char: = < > !", () => {
+    expect(kinds(tokenize("= < > !"))).toEqual([
+      "ASSIGN",
+      "LT",
+      "GT",
+      "BANG",
+      "EOF",
+    ]);
+  });
+
+  test("= vs == disambiguation", () => {
+    expect(kinds(tokenize("x = 1 == 2;"))).toEqual([
+      "IDENT",
+      "ASSIGN",
+      "NUMBER",
+      "EQEQ",
+      "NUMBER",
+      "SEMI",
+      "EOF",
+    ]);
+  });
+
+  test("! vs != disambiguation", () => {
+    expect(kinds(tokenize("!x != y"))).toEqual([
+      "BANG",
+      "IDENT",
+      "NEQ",
+      "IDENT",
+      "EOF",
+    ]);
+  });
+
+  test("lone & throws LexError", () => {
+    expect(() => tokenize("&")).toThrow(LexError);
+  });
+
+  test("lone | throws LexError", () => {
+    expect(() => tokenize("|")).toThrow(LexError);
+  });
+
   test("unknown character throws LexError", () => {
     expect(() => tokenize("@")).toThrow(LexError);
   });

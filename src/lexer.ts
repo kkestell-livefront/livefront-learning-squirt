@@ -192,6 +192,90 @@ export function tokenize(source: string): Token[] {
       col++;
       continue;
     }
+    if (ch === "=") {
+      if (source.charAt(pos + 1) === "=") {
+        tokens.push({
+          kind: "EQEQ",
+          value: "==",
+          line: startLine,
+          col: startCol,
+        });
+        pos += 2;
+        col += 2;
+      } else {
+        tokens.push({
+          kind: "ASSIGN",
+          value: "=",
+          line: startLine,
+          col: startCol,
+        });
+        pos++;
+        col++;
+      }
+      continue;
+    }
+    if (ch === "!") {
+      if (source.charAt(pos + 1) === "=") {
+        tokens.push({
+          kind: "NEQ",
+          value: "!=",
+          line: startLine,
+          col: startCol,
+        });
+        pos += 2;
+        col += 2;
+      } else {
+        tokens.push({
+          kind: "BANG",
+          value: "!",
+          line: startLine,
+          col: startCol,
+        });
+        pos++;
+        col++;
+      }
+      continue;
+    }
+    if (ch === "<") {
+      tokens.push({ kind: "LT", value: "<", line: startLine, col: startCol });
+      pos++;
+      col++;
+      continue;
+    }
+    if (ch === ">") {
+      tokens.push({ kind: "GT", value: ">", line: startLine, col: startCol });
+      pos++;
+      col++;
+      continue;
+    }
+    if (ch === "&") {
+      if (source.charAt(pos + 1) === "&") {
+        tokens.push({
+          kind: "AND",
+          value: "&&",
+          line: startLine,
+          col: startCol,
+        });
+        pos += 2;
+        col += 2;
+        continue;
+      }
+      throw new LexError(startLine, startCol, `Unexpected character '${ch}'`);
+    }
+    if (ch === "|") {
+      if (source.charAt(pos + 1) === "|") {
+        tokens.push({
+          kind: "OR",
+          value: "||",
+          line: startLine,
+          col: startCol,
+        });
+        pos += 2;
+        col += 2;
+        continue;
+      }
+      throw new LexError(startLine, startCol, `Unexpected character '${ch}'`);
+    }
 
     throw new LexError(startLine, startCol, `Unexpected character '${ch}'`);
   }
