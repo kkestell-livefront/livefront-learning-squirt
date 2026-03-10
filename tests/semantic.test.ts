@@ -70,4 +70,22 @@ describe("semantic analysis", () => {
     // These should not throw — tested via run() in interpreter tests
     // int == int → ok, bool == bool → ok
   });
+
+  test("non-bool if condition is an error", () => {
+    const err = runError("if (42) print 1;");
+    expect(err).toBeInstanceOf(SemanticError);
+    expect(err.message).toContain("must be bool");
+  });
+
+  test("non-bool while condition is an error", () => {
+    const err = runError("while (0) print 1;");
+    expect(err).toBeInstanceOf(SemanticError);
+    expect(err.message).toContain("must be bool");
+  });
+
+  test("variable in block does not leak to outer scope", () => {
+    const err = runError("{ x = 42; } print x;");
+    expect(err).toBeInstanceOf(SemanticError);
+    expect(err.message).toContain("Undefined variable");
+  });
 });

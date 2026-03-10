@@ -1,4 +1,4 @@
-import type { BinaryExpr, Expr, Program, Stmt } from "./ast.ts";
+import type { BinaryExpr, Block, Expr, Program, Stmt } from "./ast.ts";
 import { ParseError } from "./errors.ts";
 import type { Token, TokenKind } from "./lexer.ts";
 
@@ -64,13 +64,21 @@ export function parse(tokens: Token[]): Program {
     return false;
   }
 
-  /** Parses a list of statements until EOF (or a closing brace in future phases). */
+  /** Parses a list of statements until EOF or a closing brace. */
   function parseStmtList(): Stmt[] {
     const stmts: Stmt[] = [];
-    while (peek().kind !== "EOF") {
+    while (peek().kind !== "EOF" && peek().kind !== "RBRACE") {
       stmts.push(parseStmt());
     }
     return stmts;
+  }
+
+  /** Parses a block: `{ stmt_list }`. */
+  function parseBlock(): Block {
+    const token = expect("LBRACE", "Expected '{'");
+    const stmts = parseStmtList();
+    expect("RBRACE", "Expected '}'");
+    return { kind: "Block", stmts, line: token.line, col: token.col };
   }
 
   /** Parses a single statement. */
@@ -96,6 +104,36 @@ export function parse(tokens: Token[]): Program {
         line: name.line,
         col: name.col,
       };
+    }
+
+    if (token.kind === "IF") {
+      advance();
+      expect("LPAREN", "Expected '(' after 'if'");
+      const cond = parseExpr();
+      expect("RPAREN", "Expected ')' after if condition");
+      const then = parseStmt();
+      const else_ = match("ELSE") ? parseStmt() : null;
+      return {
+        kind: "If",
+        cond,
+        then,
+        else_,
+        line: token.line,
+        col: token.col,
+      };
+    }
+
+    if (token.kind === "WHILE") {
+      advance();
+      expect("LPAREN", "Expected '(' after 'while'");
+      const cond = parseExpr();
+      expect("RPAREN", "Expected ')' after while condition");
+      const body = parseStmt();
+      return { kind: "While", cond, body, line: token.line, col: token.col };
+    }
+
+    if (token.kind === "LBRACE") {
+      return parseBlock();
     }
 
     throw new ParseError(
@@ -195,9 +233,6 @@ export function parse(tokens: Token[]): Program {
       `Expected expression, got '${token.value}'`,
     );
   }
-
-  // Suppress unused variable warnings for helpers used in future phases
-  void match;
 
   const body = parseStmtList();
   expect("EOF", "Expected end of input");

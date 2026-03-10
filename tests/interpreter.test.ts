@@ -144,4 +144,59 @@ describe("interpreter", () => {
   test("complex boolean expression", () => {
     expect(run("x = 4; print (x / 2) * 2 == x;")).toEqual(["true"]);
   });
+
+  test("if true branch executes", () => {
+    expect(run("if (true) print 1;")).toEqual(["1"]);
+  });
+
+  test("if false branch does not execute", () => {
+    expect(run("if (false) print 1;")).toEqual([]);
+  });
+
+  test("if/else takes else branch when false", () => {
+    expect(run("if (false) print 1; else print 2;")).toEqual(["2"]);
+  });
+
+  test("if with expression condition", () => {
+    expect(run("x = 5; if (x > 3) print 1; else print 2;")).toEqual(["1"]);
+  });
+
+  test("while loop counting", () => {
+    expect(run("x = 0; while (x < 3) { print x; x = x + 1; }")).toEqual([
+      "0",
+      "1",
+      "2",
+    ]);
+  });
+
+  test("while with false condition never executes", () => {
+    expect(run("while (false) print 1;")).toEqual([]);
+  });
+
+  test("block scoping: inner variable does not leak", () => {
+    expect(run("x = 1; { y = 2; print y; } print x;")).toEqual(["2", "1"]);
+  });
+
+  test("block scoping: inner can read outer variable", () => {
+    expect(run("x = 10; { print x; }")).toEqual(["10"]);
+  });
+
+  test("block scoping: inner can modify outer variable", () => {
+    expect(run("x = 1; { x = 2; } print x;")).toEqual(["2"]);
+  });
+
+  test("nested if/else", () => {
+    expect(
+      run(
+        "x = 5; if (x > 10) print 1; else { if (x > 3) print 2; else print 3; }",
+      ),
+    ).toEqual(["2"]);
+  });
+
+  test("fizzbuzz-style loop", () => {
+    const out = run(
+      "i = 1; while (i < 6) { if ((i / 3) * 3 == i) print 0; else print i; i = i + 1; }",
+    );
+    expect(out).toEqual(["1", "2", "0", "4", "5"]);
+  });
 });

@@ -2,11 +2,14 @@ import { describe, expect, test } from "bun:test";
 import type {
   AssignStmt,
   BinaryExpr,
+  Block,
   BoolLit,
+  IfStmt,
   NumberLit,
   PrintStmt,
   UnaryExpr,
   Variable,
+  WhileStmt,
 } from "../src/ast.ts";
 import { ParseError } from "../src/errors.ts";
 import { tokenize } from "../src/lexer.ts";
@@ -181,5 +184,69 @@ describe("parse", () => {
     const stmt = ast.body[0] as AssignStmt;
     expect(stmt.kind).toBe("Assign");
     expect((stmt.expr as BinaryExpr).op).toBe("==");
+  });
+
+  test("if statement without else", () => {
+    const ast = parseSource("if (true) print 1;");
+    expect(ast.body).toHaveLength(1);
+    const stmt = ast.body[0] as IfStmt;
+    expect(stmt.kind).toBe("If");
+    expect(stmt.cond.kind).toBe("BoolLit");
+    expect(stmt.then.kind).toBe("Print");
+    expect(stmt.else_).toBeNull();
+  });
+
+  test("if/else statement", () => {
+    const ast = parseSource("if (true) print 1; else print 2;");
+    const stmt = ast.body[0] as IfStmt;
+    expect(stmt.kind).toBe("If");
+    expect(stmt.then.kind).toBe("Print");
+    expect(stmt.else_).not.toBeNull();
+    expect(stmt.else_?.kind).toBe("Print");
+  });
+
+  test("while statement", () => {
+    const ast = parseSource("while (true) print 1;");
+    const stmt = ast.body[0] as WhileStmt;
+    expect(stmt.kind).toBe("While");
+    expect(stmt.cond.kind).toBe("BoolLit");
+    expect(stmt.body.kind).toBe("Print");
+  });
+
+  test("block statement", () => {
+    const ast = parseSource("{ print 1; print 2; }");
+    const stmt = ast.body[0] as Block;
+    expect(stmt.kind).toBe("Block");
+    expect(stmt.stmts).toHaveLength(2);
+  });
+
+  test("nested blocks", () => {
+    const ast = parseSource("{ { print 1; } }");
+    const outer = ast.body[0] as Block;
+    expect(outer.stmts).toHaveLength(1);
+    const inner = outer.stmts[0] as Block;
+    expect(inner.kind).toBe("Block");
+  });
+
+  test("if with block body", () => {
+    const ast = parseSource("if (true) { print 1; print 2; }");
+    const stmt = ast.body[0] as IfStmt;
+    expect(stmt.then.kind).toBe("Block");
+  });
+
+  test("dangling else binds to nearest if", () => {
+    const ast = parseSource("if (true) if (false) print 1; else print 2;");
+    const outer = ast.body[0] as IfStmt;
+    expect(outer.else_).toBeNull();
+    const inner = outer.then as IfStmt;
+    expect(inner.else_).not.toBeNull();
+  });
+
+  test("missing '(' after if throws ParseError", () => {
+    expect(() => parseSource("if true) print 1;")).toThrow(ParseError);
+  });
+
+  test("missing ')' after if condition throws ParseError", () => {
+    expect(() => parseSource("if (true print 1;")).toThrow(ParseError);
   });
 });

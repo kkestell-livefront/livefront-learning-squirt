@@ -353,20 +353,22 @@ class ReturnSignal { constructor(public value: Value) {} }
 
 ### Phase 6: Control Flow (if/else, while)
 
-- [ ] Complete
+- [x] Complete
 
 **Goal**: Conditionals and loops. The language is now Turing-complete.
 
 **Lexer**: add `LBRACE`, `RBRACE` punctuation (keywords `IF`, `ELSE`, `WHILE` already in map).
 
-**Parser**: `parseBlock()` returns `Block`. `IfStmt`: `if (expr) stmt [else stmt]`. `WhileStmt`: `while (expr) stmt`. Blocks as statements.
+**Parser**: `parseBlock()` returns `Block`. `IfStmt`: `if (expr) stmt [else stmt]`. `WhileStmt`: `while (expr) stmt`. Blocks as statements. `parseStmtList()` now stops at `RBRACE` in addition to `EOF`.
 
 **Semantic**: condition must be `bool` for if/while. Blocks push/pop scope (variables inside a block are scoped to it).
 
 **Interpreter**: if/else branching, while loop, block execution with child `Environment`.
 
 **Update**: `examples/fizzbuzz.pl` — top-level fizzbuzz using while (no functions yet).
-**Tests**: if/else parsing, while parsing, nested blocks, non-bool condition error, scoping, loop counting.
+**Tests**: if/else parsing, while parsing, nested blocks, dangling else, non-bool condition error, scoping, loop counting.
+
+**Notes**: The lexer needed `LBRACE`/`RBRACE` recognition added (token kinds were defined but not lexed). Removed the `void match;` suppression since `match()` is now used for optional `else` parsing. Dangling else naturally binds to the nearest `if` via greedy `match("ELSE")`.
 
 **Verify**: `bun run src/index.ts examples/fizzbuzz.pl` produces correct output.
 

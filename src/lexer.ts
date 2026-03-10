@@ -192,6 +192,28 @@ export function tokenize(source: string): Token[] {
       col++;
       continue;
     }
+    if (ch === "{") {
+      tokens.push({
+        kind: "LBRACE",
+        value: "{",
+        line: startLine,
+        col: startCol,
+      });
+      pos++;
+      col++;
+      continue;
+    }
+    if (ch === "}") {
+      tokens.push({
+        kind: "RBRACE",
+        value: "}",
+        line: startLine,
+        col: startCol,
+      });
+      pos++;
+      col++;
+      continue;
+    }
     if (ch === "=") {
       if (source.charAt(pos + 1) === "=") {
         tokens.push({

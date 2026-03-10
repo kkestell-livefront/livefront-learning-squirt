@@ -38,6 +38,36 @@ function checkStmt(symbols: SymbolTable, stmt: Stmt): void {
       }
       break;
     }
+    case "If":
+      if (checkExpr(symbols, stmt.cond) !== "bool") {
+        throw new SemanticError(
+          stmt.line,
+          stmt.col,
+          "If condition must be bool",
+        );
+      }
+      checkStmt(symbols, stmt.then);
+      if (stmt.else_) {
+        checkStmt(symbols, stmt.else_);
+      }
+      break;
+    case "While":
+      if (checkExpr(symbols, stmt.cond) !== "bool") {
+        throw new SemanticError(
+          stmt.line,
+          stmt.col,
+          "While condition must be bool",
+        );
+      }
+      checkStmt(symbols, stmt.body);
+      break;
+    case "Block":
+      symbols.pushScope();
+      for (const s of stmt.stmts) {
+        checkStmt(symbols, s);
+      }
+      symbols.popScope();
+      break;
     default:
       throw new SemanticError(
         stmt.line,

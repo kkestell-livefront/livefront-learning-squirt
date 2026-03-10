@@ -76,6 +76,25 @@ export class Interpreter {
       case "Assign":
         env.set(stmt.name, this.evalExpr(env, stmt.expr));
         break;
+      case "If":
+        if (this.evalExpr(env, stmt.cond)) {
+          this.executeStmt(env, stmt.then);
+        } else if (stmt.else_) {
+          this.executeStmt(env, stmt.else_);
+        }
+        break;
+      case "While":
+        while (this.evalExpr(env, stmt.cond)) {
+          this.executeStmt(env, stmt.body);
+        }
+        break;
+      case "Block": {
+        const child = new Environment(env);
+        for (const s of stmt.stmts) {
+          this.executeStmt(child, s);
+        }
+        break;
+      }
       default:
         throw new RuntimeError(
           stmt.line,
