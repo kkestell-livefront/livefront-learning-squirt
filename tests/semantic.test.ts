@@ -88,4 +88,48 @@ describe("semantic analysis", () => {
     expect(err).toBeInstanceOf(SemanticError);
     expect(err.message).toContain("Undefined variable");
   });
+
+  test("duplicate function names", () => {
+    const err = runError(
+      "fn f() -> int { return 0; } fn f() -> int { return 1; }",
+    );
+    expect(err).toBeInstanceOf(SemanticError);
+    expect(err.message).toContain("Duplicate function");
+  });
+
+  test("duplicate parameter names", () => {
+    const err = runError("fn f(x: int, x: int) -> int { return x; }");
+    expect(err).toBeInstanceOf(SemanticError);
+    expect(err.message).toContain("Duplicate parameter");
+  });
+
+  test("undefined function call", () => {
+    const err = runError("print foo(1);");
+    expect(err).toBeInstanceOf(SemanticError);
+    expect(err.message).toContain("Undefined function");
+  });
+
+  test("wrong argument count", () => {
+    const err = runError("fn f(x: int) -> int { return x; } print f(1, 2);");
+    expect(err).toBeInstanceOf(SemanticError);
+    expect(err.message).toContain("expects 1 arguments, got 2");
+  });
+
+  test("argument type mismatch", () => {
+    const err = runError("fn f(x: int) -> int { return x; } print f(true);");
+    expect(err).toBeInstanceOf(SemanticError);
+    expect(err.message).toContain("Argument type mismatch");
+  });
+
+  test("return outside function", () => {
+    const err = runError("return 42;");
+    expect(err).toBeInstanceOf(SemanticError);
+    expect(err.message).toContain("Return outside of function");
+  });
+
+  test("return type mismatch", () => {
+    const err = runError("fn f() -> int { return true; }");
+    expect(err).toBeInstanceOf(SemanticError);
+    expect(err.message).toContain("Return type mismatch");
+  });
 });

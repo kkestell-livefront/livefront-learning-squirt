@@ -3,7 +3,7 @@
  * walking nodes, using an Environment chain for variable scoping.
  */
 
-import type { Expr, Program, Stmt } from "./ast.ts";
+import type { Expr, FuncDecl, Program, Stmt } from "./ast.ts";
 import { RuntimeError } from "./errors.ts";
 
 /** Runtime values are either integers or booleans. */
@@ -48,12 +48,19 @@ export class Environment {
   }
 }
 
+/** Control flow signal for returning from functions. Not an Error. */
+class ReturnSignal {
+  constructor(public value: Value) {}
+}
+
 /**
  * Executes a type-checked AST. Output is routed through `outputFn`
  * (defaults to console.log) so tests can capture printed values.
  */
 export class Interpreter {
   outputFn: (msg: string) => void;
+  private functions = new Map<string, FuncDecl>();
+  private globalEnv = new Environment();
 
   constructor(outputFn?: (msg: string) => void) {
     this.outputFn = outputFn ?? console.log;
@@ -61,9 +68,13 @@ export class Interpreter {
 
   /** Executes a type-checked program. */
   run(program: Program): void {
-    const env = new Environment();
+    this.globalEnv = new Environment();
+    this.functions = new Map();
+    for (const fn of program.functions) {
+      this.functions.set(fn.name, fn);
+    }
     for (const stmt of program.body) {
-      this.executeStmt(env, stmt);
+      this.executeStmt(this.globalEnv, stmt);
     }
   }
 
@@ -88,6 +99,11 @@ export class Interpreter {
           this.executeStmt(env, stmt.body);
         }
         break;
+      case "Return":
+        throw new ReturnSignal(this.evalExpr(env, stmt.expr));
+      case "ExprStmt":
+        this.evalExpr(env, stmt.expr);
+        break;
       case "Block": {
         const child = new Environment(env);
         for (const s of stmt.stmts) {
@@ -95,12 +111,6 @@ export class Interpreter {
         }
         break;
       }
-      default:
-        throw new RuntimeError(
-          stmt.line,
-          stmt.col,
-          `Unexpected statement kind '${stmt.kind}'`,
-        );
     }
   }
 
@@ -120,12 +130,8 @@ export class Interpreter {
         if (expr.op === "-") return -(val as number);
         return !(val as boolean);
       }
-      default:
-        throw new RuntimeError(
-          expr.line,
-          expr.col,
-          `Unexpected expression kind '${expr.kind}'`,
-        );
+      case "Call":
+        return this.callFunction(env, expr);
     }
   }
 
@@ -170,5 +176,29 @@ export class Interpreter {
       case "!=":
         return left !== right;
     }
+  }
+
+  /** Calls a function: creates a new environment, binds args, executes body. */
+  private callFunction(
+    env: Environment,
+    expr: Extract<Expr, { kind: "Call" }>,
+  ): Value {
+    const fn = this.functions.get(expr.name) as FuncDecl;
+    const args = expr.args.map((a) => this.evalExpr(env, a));
+    const fnEnv = new Environment(this.globalEnv);
+    for (let i = 0; i < fn.params.length; i++) {
+      const param = fn.params[i] as { name: string };
+      fnEnv.define(param.name, args[i] as Value);
+    }
+    try {
+      this.executeStmt(fnEnv, fn.body);
+    } catch (e) {
+      if (e instanceof ReturnSignal) {
+        return e.value;
+      }
+      throw e;
+    }
+    // If function falls through without return, return 0/false as default
+    return fn.returnType === "int" ? 0 : false;
   }
 }

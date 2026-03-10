@@ -4,9 +4,13 @@ import type {
   BinaryExpr,
   Block,
   BoolLit,
+  CallExpr,
+  ExprStmt,
+  FuncDecl,
   IfStmt,
   NumberLit,
   PrintStmt,
+  ReturnStmt,
   UnaryExpr,
   Variable,
   WhileStmt,
@@ -68,8 +72,9 @@ describe("parse", () => {
     expect(() => parseSource("print ;")).toThrow(ParseError);
   });
 
-  test("unexpected token at top level throws ParseError", () => {
-    expect(() => parseSource("42;")).toThrow(ParseError);
+  test("expression statement parses as ExprStmt", () => {
+    const ast = parseSource("42;");
+    expect(ast.body[0]?.kind).toBe("ExprStmt");
   });
 
   test("precedence: 1 + 2 * 3 parses as 1 + (2 * 3)", () => {
@@ -248,5 +253,75 @@ describe("parse", () => {
 
   test("missing ')' after if condition throws ParseError", () => {
     expect(() => parseSource("if (true print 1;")).toThrow(ParseError);
+  });
+
+  test("function declaration", () => {
+    const ast = parseSource("fn add(a: int, b: int) -> int { return a + b; }");
+    expect(ast.functions).toHaveLength(1);
+    const fn = ast.functions[0] as FuncDecl;
+    expect(fn.kind).toBe("FuncDecl");
+    expect(fn.name).toBe("add");
+    expect(fn.params).toHaveLength(2);
+    expect(fn.params[0]).toMatchObject({ name: "a", type: "int" });
+    expect(fn.params[1]).toMatchObject({ name: "b", type: "int" });
+    expect(fn.returnType).toBe("int");
+    expect(fn.body.stmts).toHaveLength(1);
+  });
+
+  test("function with no parameters", () => {
+    const ast = parseSource("fn zero() -> int { return 0; }");
+    const fn = ast.functions[0] as FuncDecl;
+    expect(fn.params).toHaveLength(0);
+  });
+
+  test("return statement", () => {
+    const ast = parseSource("fn f() -> int { return 42; }");
+    const fn = ast.functions[0] as FuncDecl;
+    const ret = fn.body.stmts[0] as ReturnStmt;
+    expect(ret.kind).toBe("Return");
+    expect((ret.expr as NumberLit).value).toBe(42);
+  });
+
+  test("call expression", () => {
+    const ast = parseSource("fn f(x: int) -> int { return x; } print f(42);");
+    const stmt = ast.body[0] as PrintStmt;
+    const call = stmt.expr as CallExpr;
+    expect(call.kind).toBe("Call");
+    expect(call.name).toBe("f");
+    expect(call.args).toHaveLength(1);
+    expect((call.args[0] as NumberLit).value).toBe(42);
+  });
+
+  test("call with no arguments", () => {
+    const ast = parseSource("fn f() -> int { return 0; } print f();");
+    const stmt = ast.body[0] as PrintStmt;
+    const call = stmt.expr as CallExpr;
+    expect(call.args).toHaveLength(0);
+  });
+
+  test("call with multiple arguments", () => {
+    const ast = parseSource(
+      "fn f(a: int, b: int) -> int { return a; } print f(1, 2);",
+    );
+    const stmt = ast.body[0] as PrintStmt;
+    const call = stmt.expr as CallExpr;
+    expect(call.args).toHaveLength(2);
+  });
+
+  test("expression statement (bare function call)", () => {
+    const ast = parseSource("fn f() -> int { return 0; } f();");
+    const stmt = ast.body[0] as ExprStmt;
+    expect(stmt.kind).toBe("ExprStmt");
+    expect(stmt.expr.kind).toBe("Call");
+  });
+
+  test("functions must come before statements", () => {
+    expect(() => parseSource("print 1; fn f() -> int { return 0; }")).toThrow(
+      ParseError,
+    );
+  });
+
+  test("missing arrow in fn decl throws ParseError", () => {
+    expect(() => parseSource("fn f() int { return 0; }")).toThrow(ParseError);
   });
 });

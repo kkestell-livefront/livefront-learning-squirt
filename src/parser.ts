@@ -1,6 +1,15 @@
-import type { BinaryExpr, Block, Expr, Program, Stmt } from "./ast.ts";
+import type {
+  BinaryExpr,
+  Block,
+  Expr,
+  FuncDecl,
+  Param,
+  Program,
+  Stmt,
+} from "./ast.ts";
 import { ParseError } from "./errors.ts";
 import type { Token, TokenKind } from "./lexer.ts";
+import type { Type } from "./types.ts";
 
 /** Operator precedence and associativity for binary operators. */
 const PREC_TABLE = new Map<TokenKind, { prec: number; assoc: "left" }>([
@@ -132,15 +141,21 @@ export function parse(tokens: Token[]): Program {
       return { kind: "While", cond, body, line: token.line, col: token.col };
     }
 
+    if (token.kind === "RETURN") {
+      advance();
+      const expr = parseExpr();
+      expect("SEMI", "Expected ';' after return statement");
+      return { kind: "Return", expr, line: token.line, col: token.col };
+    }
+
     if (token.kind === "LBRACE") {
       return parseBlock();
     }
 
-    throw new ParseError(
-      token.line,
-      token.col,
-      `Unexpected token '${token.value}'`,
-    );
+    // Expression statement (e.g., bare function call)
+    const expr = parseExpr();
+    expect("SEMI", "Expected ';' after expression statement");
+    return { kind: "ExprStmt", expr, line: token.line, col: token.col };
   }
 
   /** Parses an expression using precedence climbing. */
@@ -212,6 +227,24 @@ export function parse(tokens: Token[]): Program {
 
     if (token.kind === "IDENT") {
       advance();
+      if (peek().kind === "LPAREN") {
+        advance(); // consume '('
+        const args: Expr[] = [];
+        if (peek().kind !== "RPAREN") {
+          args.push(parseExpr());
+          while (match("COMMA")) {
+            args.push(parseExpr());
+          }
+        }
+        expect("RPAREN", "Expected ')' after arguments");
+        return {
+          kind: "Call",
+          name: token.value,
+          args,
+          line: token.line,
+          col: token.col,
+        };
+      }
       return {
         kind: "Variable",
         name: token.value,
@@ -234,7 +267,64 @@ export function parse(tokens: Token[]): Program {
     );
   }
 
+  /** Parses a type annotation: `int` or `bool`. */
+  function parseType(): Type {
+    const token = peek();
+    if (token.kind === "INT") {
+      advance();
+      return "int";
+    }
+    if (token.kind === "BOOL") {
+      advance();
+      return "bool";
+    }
+    throw new ParseError(
+      token.line,
+      token.col,
+      `Expected type, got '${token.value}'`,
+    );
+  }
+
+  /** Parses a single function parameter: `name: type`. */
+  function parseParam(): Param {
+    const name = expect("IDENT", "Expected parameter name");
+    expect("COLON", "Expected ':' after parameter name");
+    const type = parseType();
+    return { name: name.value, type, line: name.line, col: name.col };
+  }
+
+  /** Parses a function declaration: `fn name(params) -> type block`. */
+  function parseFnDecl(): FuncDecl {
+    const token = expect("FN", "Expected 'fn'");
+    const name = expect("IDENT", "Expected function name");
+    expect("LPAREN", "Expected '(' after function name");
+    const params: Param[] = [];
+    if (peek().kind !== "RPAREN") {
+      params.push(parseParam());
+      while (match("COMMA")) {
+        params.push(parseParam());
+      }
+    }
+    expect("RPAREN", "Expected ')' after parameters");
+    expect("ARROW", "Expected '->' before return type");
+    const returnType = parseType();
+    const body = parseBlock();
+    return {
+      kind: "FuncDecl",
+      name: name.value,
+      params,
+      returnType,
+      body,
+      line: token.line,
+      col: token.col,
+    };
+  }
+
+  const functions: FuncDecl[] = [];
+  while (peek().kind === "FN") {
+    functions.push(parseFnDecl());
+  }
   const body = parseStmtList();
   expect("EOF", "Expected end of input");
-  return { kind: "Program", functions: [], body };
+  return { kind: "Program", functions, body };
 }

@@ -1,19 +1,24 @@
-// FizzBuzz from 1 to 20
-// No strings, so we use codes: 0 = FizzBuzz, 3 = Fizz, 5 = Buzz
-i = 1;
-while (i < 21) {
-  if ((i / 15) * 15 == i) {
-    print 0;
-  } else {
-    if ((i / 3) * 3 == i) {
-      print 3;
+fn fizzbuzz(n: int) -> int {
+  i = 1;
+  while (i < n + 1) {
+    div3 = (i / 3) * 3 == i;
+    div5 = (i / 5) * 5 == i;
+    if (div3) {
+      if (div5) {
+        print 0;
+      } else {
+        print 3;
+      }
     } else {
-      if ((i / 5) * 5 == i) {
+      if (div5) {
         print 5;
       } else {
         print i;
       }
     }
+    i = i + 1;
   }
-  i = i + 1;
+  return 0;
 }
+
+fizzbuzz(20);

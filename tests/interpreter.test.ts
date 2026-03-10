@@ -199,4 +199,58 @@ describe("interpreter", () => {
     );
     expect(out).toEqual(["1", "2", "0", "4", "5"]);
   });
+
+  test("function call and return", () => {
+    expect(
+      run("fn double(x: int) -> int { return x * 2; } print double(5);"),
+    ).toEqual(["10"]);
+  });
+
+  test("function with multiple params", () => {
+    expect(
+      run("fn add(a: int, b: int) -> int { return a + b; } print add(3, 4);"),
+    ).toEqual(["7"]);
+  });
+
+  test("recursive function (factorial)", () => {
+    const src = `
+      fn factorial(n: int) -> int {
+        if (n == 0) { return 1; }
+        else { return n * factorial(n - 1); }
+      }
+      print factorial(10);
+    `;
+    expect(run(src)).toEqual(["3628800"]);
+  });
+
+  test("expression statement (bare function call)", () => {
+    const src = `
+      fn greet() -> int { print 42; return 0; }
+      greet();
+    `;
+    expect(run(src)).toEqual(["42"]);
+  });
+
+  test("function returning bool", () => {
+    expect(run("fn yes() -> bool { return true; } print yes();")).toEqual([
+      "true",
+    ]);
+  });
+
+  test("function params are scoped to function body", () => {
+    const src = `
+      fn f(x: int) -> int { return x; }
+      print f(42);
+    `;
+    expect(run(src)).toEqual(["42"]);
+  });
+
+  test("multiple functions", () => {
+    const src = `
+      fn square(x: int) -> int { return x * x; }
+      fn cube(x: int) -> int { return x * square(x); }
+      print cube(3);
+    `;
+    expect(run(src)).toEqual(["27"]);
+  });
 });

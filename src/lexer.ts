@@ -136,6 +136,28 @@ export function tokenize(source: string): Token[] {
       col++;
       continue;
     }
+    if (ch === ":") {
+      tokens.push({
+        kind: "COLON",
+        value: ":",
+        line: startLine,
+        col: startCol,
+      });
+      pos++;
+      col++;
+      continue;
+    }
+    if (ch === ",") {
+      tokens.push({
+        kind: "COMMA",
+        value: ",",
+        line: startLine,
+        col: startCol,
+      });
+      pos++;
+      col++;
+      continue;
+    }
     if (ch === "+") {
       tokens.push({ kind: "PLUS", value: "+", line: startLine, col: startCol });
       pos++;
@@ -143,14 +165,25 @@ export function tokenize(source: string): Token[] {
       continue;
     }
     if (ch === "-") {
-      tokens.push({
-        kind: "MINUS",
-        value: "-",
-        line: startLine,
-        col: startCol,
-      });
-      pos++;
-      col++;
+      if (source.charAt(pos + 1) === ">") {
+        tokens.push({
+          kind: "ARROW",
+          value: "->",
+          line: startLine,
+          col: startCol,
+        });
+        pos += 2;
+        col += 2;
+      } else {
+        tokens.push({
+          kind: "MINUS",
+          value: "-",
+          line: startLine,
+          col: startCol,
+        });
+        pos++;
+        col++;
+      }
       continue;
     }
     if (ch === "*") {

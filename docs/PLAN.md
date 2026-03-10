@@ -376,21 +376,21 @@ class ReturnSignal { constructor(public value: Value) {} }
 
 ### Phase 7: Functions
 
-- [ ] Complete
+- [x] Complete
 
 **Goal**: Function declarations, calls, return. All example programs from the spec work.
 
-**Lexer**: add `ARROW` (`->`), `COLON`, `COMMA` punctuation (keywords `FN`, `RETURN`, `INT`, `BOOL` already in map).
+**Lexer**: added `ARROW` (`->`), `COLON`, `COMMA` lexing (keywords `FN`, `RETURN`, `INT`, `BOOL` already in map). Modified the `-` case to check for `>` lookahead before emitting `MINUS`.
 
-**Parser**: `parseFnDecl()` — `fn name(params) -> type block`. `parseParam()`. `parseReturnStmt()`. `parseCallExpr()` in primary (IDENT + LPAREN lookahead). Top-level: parse fn_decls before stmt_list. `ExprStmt` for bare function calls (IDENT not followed by ASSIGN → parse as expression statement).
+**Parser**: `parseFnDecl()` — `fn name(params) -> type block`. `parseParam()` — `name: type`. `parseType()` — `int` or `bool`. Call expressions in `parsePrimary()` via IDENT + LPAREN lookahead. Top-level: parse fn_decls before stmt_list. `ReturnStmt` in `parseStmt()`. `ExprStmt` as fallthrough for any expression followed by `;` (replaces the old "unexpected token" error for bare expressions).
 
-**Semantic**: pre-pass to register all function signatures. `checkFnDecl()` — push scope with params, check body, pop. Return type validation (track "current function" context). Call expression validation (exists, arg count, arg types).
+**Semantic**: pre-pass registers all function signatures, checks for duplicates. `checkFnDecl()` — push scope with params (checking for duplicate param names), track `currentReturnType`, check body, pop. `Return` checks return type matches. `Call` validates function exists, arg count, and arg types. `ExprStmt` simply checks the expression.
 
-**Interpreter**: store FuncDecl references. `callFunction()` — create child env, bind args, execute body, catch `ReturnSignal`. `ExprStmt` execution.
+**Interpreter**: `ReturnSignal` class (not an Error) for control flow. Functions stored in a `Map<string, FuncDecl>`. `callFunction()` creates child env from global (not caller), binds args, executes body, catches `ReturnSignal`. `ExprStmt` evaluates and discards.
 
-**Update**: `examples/factorial.pl`, `examples/fizzbuzz.pl` (now with functions), `examples/boolean.pl` (with `isEven`).
-**New files**: `tests/integration.test.ts` — run all example programs end-to-end.
-**Tests**: fn parsing, call parsing, return, recursion (factorial), duplicate fn names, wrong arg count/types, return outside function.
+**Update**: `examples/factorial.pl` (new), `examples/fizzbuzz.pl` (rewritten with function), `examples/boolean.pl` (rewritten with `isEven`).
+**New files**: `tests/integration.test.ts` — runs all example files end-to-end.
+**Tests**: fn parsing, call parsing, return, recursion (factorial), duplicate fn names, wrong arg count/types, return outside function, return type mismatch, expression statements. Updated the "unexpected token at top level" parser test to expect `ExprStmt` instead of `ParseError`.
 
 **Verify**: `bun run src/index.ts examples/factorial.pl` prints `3628800`.
 

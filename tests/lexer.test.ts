@@ -206,6 +206,41 @@ describe("tokenize", () => {
     expect(() => tokenize("|")).toThrow(LexError);
   });
 
+  test("colon", () => {
+    expect(first(":").kind).toBe("COLON");
+  });
+
+  test("comma", () => {
+    expect(first(",").kind).toBe("COMMA");
+  });
+
+  test("arrow ->", () => {
+    const tok = first("->");
+    expect(tok.kind).toBe("ARROW");
+    expect(tok.value).toBe("->");
+  });
+
+  test("minus is not confused with arrow", () => {
+    expect(kinds(tokenize("- >"))).toEqual(["MINUS", "GT", "EOF"]);
+  });
+
+  test("function declaration tokens", () => {
+    expect(kinds(tokenize("fn foo(x: int) -> bool {}"))).toEqual([
+      "FN",
+      "IDENT",
+      "LPAREN",
+      "IDENT",
+      "COLON",
+      "INT",
+      "RPAREN",
+      "ARROW",
+      "BOOL",
+      "LBRACE",
+      "RBRACE",
+      "EOF",
+    ]);
+  });
+
   test("unknown character throws LexError", () => {
     expect(() => tokenize("@")).toThrow(LexError);
   });

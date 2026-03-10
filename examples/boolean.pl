@@ -1,5 +1,10 @@
+fn isEven(n: int) -> bool {
+  return (n / 2) * 2 == n;
+}
+
 x = 4;
-print (x / 2) * 2 == x;
-print x > 0 && x < 10;
-print !false;
-print 1 + 2 == 3;
+if (isEven(x) && x > 0) {
+  print 1;
+} else {
+  print 0;
+}
