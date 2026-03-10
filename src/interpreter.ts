@@ -86,6 +86,38 @@ export class Interpreter {
     switch (expr.kind) {
       case "NumberLit":
         return expr.value;
+      case "Binary": {
+        const left = this.evalExpr(expr.left) as number;
+        const right = this.evalExpr(expr.right) as number;
+        switch (expr.op) {
+          case "+":
+            return left + right;
+          case "-":
+            return left - right;
+          case "*":
+            return left * right;
+          case "/":
+            if (right === 0) {
+              throw new RuntimeError(expr.line, expr.col, "Division by zero");
+            }
+            return Math.trunc(left / right);
+          default:
+            throw new RuntimeError(
+              expr.line,
+              expr.col,
+              `Unknown operator '${expr.op}'`,
+            );
+        }
+      }
+      case "Unary": {
+        const val = this.evalExpr(expr.expr) as number;
+        if (expr.op === "-") return -val;
+        throw new RuntimeError(
+          expr.line,
+          expr.col,
+          `Unknown unary operator '${expr.op}'`,
+        );
+      }
       default:
         throw new RuntimeError(
           expr.line,

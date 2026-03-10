@@ -31,6 +31,31 @@ function checkExpr(expr: Expr): Type {
     case "NumberLit":
       expr.resolvedType = "int";
       return "int";
+    case "Binary": {
+      const leftType = checkExpr(expr.left);
+      const rightType = checkExpr(expr.right);
+      if (leftType !== "int" || rightType !== "int") {
+        throw new SemanticError(
+          expr.line,
+          expr.col,
+          `Operator '${expr.op}' requires int operands, got ${leftType} and ${rightType}`,
+        );
+      }
+      expr.resolvedType = "int";
+      return "int";
+    }
+    case "Unary": {
+      const operandType = checkExpr(expr.expr);
+      if (operandType !== "int") {
+        throw new SemanticError(
+          expr.line,
+          expr.col,
+          `Unary '${expr.op}' requires int operand, got ${operandType}`,
+        );
+      }
+      expr.resolvedType = "int";
+      return "int";
+    }
     default:
       throw new SemanticError(
         expr.line,

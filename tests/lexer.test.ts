@@ -118,6 +118,44 @@ describe("tokenize", () => {
     ]);
   });
 
+  test("arithmetic operators", () => {
+    expect(kinds(tokenize("+ - * /"))).toEqual([
+      "PLUS",
+      "MINUS",
+      "STAR",
+      "SLASH",
+      "EOF",
+    ]);
+  });
+
+  test("parentheses", () => {
+    expect(kinds(tokenize("()"))).toEqual(["LPAREN", "RPAREN", "EOF"]);
+  });
+
+  test("full arithmetic expression", () => {
+    expect(kinds(tokenize("(2 + 3) * 4;"))).toEqual([
+      "LPAREN",
+      "NUMBER",
+      "PLUS",
+      "NUMBER",
+      "RPAREN",
+      "STAR",
+      "NUMBER",
+      "SEMI",
+      "EOF",
+    ]);
+  });
+
+  test("slash is not confused with line comment", () => {
+    expect(kinds(tokenize("3 / 2;"))).toEqual([
+      "NUMBER",
+      "SLASH",
+      "NUMBER",
+      "SEMI",
+      "EOF",
+    ]);
+  });
+
   test("unknown character throws LexError", () => {
     expect(() => tokenize("@")).toThrow(LexError);
   });

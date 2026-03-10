@@ -129,9 +129,65 @@ export function tokenize(source: string): Token[] {
       continue;
     }
 
-    // Semicolon
+    // Punctuation and operators
     if (ch === ";") {
       tokens.push({ kind: "SEMI", value: ";", line: startLine, col: startCol });
+      pos++;
+      col++;
+      continue;
+    }
+    if (ch === "+") {
+      tokens.push({ kind: "PLUS", value: "+", line: startLine, col: startCol });
+      pos++;
+      col++;
+      continue;
+    }
+    if (ch === "-") {
+      tokens.push({
+        kind: "MINUS",
+        value: "-",
+        line: startLine,
+        col: startCol,
+      });
+      pos++;
+      col++;
+      continue;
+    }
+    if (ch === "*") {
+      tokens.push({ kind: "STAR", value: "*", line: startLine, col: startCol });
+      pos++;
+      col++;
+      continue;
+    }
+    if (ch === "/") {
+      tokens.push({
+        kind: "SLASH",
+        value: "/",
+        line: startLine,
+        col: startCol,
+      });
+      pos++;
+      col++;
+      continue;
+    }
+    if (ch === "(") {
+      tokens.push({
+        kind: "LPAREN",
+        value: "(",
+        line: startLine,
+        col: startCol,
+      });
+      pos++;
+      col++;
+      continue;
+    }
+    if (ch === ")") {
+      tokens.push({
+        kind: "RPAREN",
+        value: ")",
+        line: startLine,
+        col: startCol,
+      });
       pos++;
       col++;
       continue;

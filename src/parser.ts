@@ -1,6 +1,22 @@
-import type { Expr, Program, Stmt } from "./ast.ts";
+import type { BinaryExpr, Expr, Program, Stmt } from "./ast.ts";
 import { ParseError } from "./errors.ts";
 import type { Token, TokenKind } from "./lexer.ts";
+
+/** Operator precedence and associativity for binary operators. */
+const PREC_TABLE = new Map<TokenKind, { prec: number; assoc: "left" }>([
+  ["PLUS", { prec: 5, assoc: "left" }],
+  ["MINUS", { prec: 5, assoc: "left" }],
+  ["STAR", { prec: 6, assoc: "left" }],
+  ["SLASH", { prec: 6, assoc: "left" }],
+]);
+
+/** Maps token kinds to their corresponding binary operator strings. */
+const TOKEN_TO_BINOP = new Map<TokenKind, BinaryExpr["op"]>([
+  ["PLUS", "+"],
+  ["MINUS", "-"],
+  ["STAR", "*"],
+  ["SLASH", "/"],
+]);
 
 /** Parses a token stream into an AST using recursive descent with precedence climbing. */
 export function parse(tokens: Token[]): Program {
@@ -63,8 +79,41 @@ export function parse(tokens: Token[]): Program {
     );
   }
 
-  /** Parses an expression. Delegates to parsePrimary for now; grows with precedence climbing. */
-  function parseExpr(): Expr {
+  /** Parses an expression using precedence climbing. */
+  function parseExpr(minPrec = 0): Expr {
+    let left = parseUnary();
+
+    while (true) {
+      const token = peek();
+      const info = PREC_TABLE.get(token.kind);
+      if (!info || info.prec < minPrec) break;
+
+      advance();
+      const nextMinPrec = info.assoc === "left" ? info.prec + 1 : info.prec;
+      const right = parseExpr(nextMinPrec);
+      const op = TOKEN_TO_BINOP.get(token.kind) as BinaryExpr["op"];
+
+      left = {
+        kind: "Binary",
+        op,
+        left,
+        right,
+        line: left.line,
+        col: left.col,
+      };
+    }
+
+    return left;
+  }
+
+  /** Parses a unary prefix expression (currently just `-`). */
+  function parseUnary(): Expr {
+    const token = peek();
+    if (token.kind === "MINUS") {
+      advance();
+      const expr = parseUnary();
+      return { kind: "Unary", op: "-", expr, line: token.line, col: token.col };
+    }
     return parsePrimary();
   }
 
@@ -80,6 +129,13 @@ export function parse(tokens: Token[]): Program {
         line: token.line,
         col: token.col,
       };
+    }
+
+    if (token.kind === "LPAREN") {
+      advance();
+      const expr = parseExpr();
+      expect("RPAREN", "Expected ')' after expression");
+      return expr;
     }
 
     throw new ParseError(

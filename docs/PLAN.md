@@ -307,7 +307,7 @@ class ReturnSignal { constructor(public value: Value) {} }
 
 ### Phase 4: Arithmetic Expressions
 
-- [ ] Complete
+- [x] Complete
 
 **Goal**: `print (2 + 3) * 4;` outputs `20`. Precedence climbing parser.
 
@@ -321,6 +321,8 @@ class ReturnSignal { constructor(public value: Value) {} }
 
 **New files**: `examples/arithmetic.pl`
 **Tests**: operator token lexing, precedence parsing (`1 + 2 * 3`), arithmetic evaluation, division by zero.
+
+**Notes**: Precedence table and token-to-operator map are module-level constants outside `parse()`. Used `Math.trunc` for integer division (truncation toward zero, matching C/Java semantics). The `void match;` suppression line is kept since `match` remains unused until Phase 6.
 
 **Verify**: `bun run src/index.ts examples/arithmetic.pl` prints correct result.
 
