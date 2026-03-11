@@ -263,7 +263,7 @@ export function parse(tokens: Token[]): Program {
     throw new ParseError(
       token.line,
       token.col,
-      `Expected expression, got '${token.value}'`,
+      `Expected expression, got ${token.kind === "EOF" ? "end of input" : `'${token.value}'`}`,
     );
   }
 
@@ -281,7 +281,7 @@ export function parse(tokens: Token[]): Program {
     throw new ParseError(
       token.line,
       token.col,
-      `Expected type, got '${token.value}'`,
+      `Expected type, got ${token.kind === "EOF" ? "end of input" : `'${token.value}'`}`,
     );
   }
 

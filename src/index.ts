@@ -1,4 +1,4 @@
-/** Entry point: reads a .pl file and pipes it through lexer → parser → analyzer → interpreter. */
+/** Entry point: reads a .sq file and pipes it through lexer → parser → analyzer → interpreter. */
 
 import { LexError, ParseError, RuntimeError, SemanticError } from "./errors.ts";
 import { Interpreter } from "./interpreter.ts";
@@ -9,7 +9,7 @@ import { analyze } from "./semantic.ts";
 async function main(): Promise<void> {
   const filePath = process.argv[2];
   if (!filePath) {
-    console.error("Usage: bun run src/index.ts <file.pl>");
+    console.error("Usage: bun run src/index.ts <file.sq>");
     process.exit(1);
   }
 

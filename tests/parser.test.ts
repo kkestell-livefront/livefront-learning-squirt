@@ -324,4 +324,26 @@ describe("parse", () => {
   test("missing arrow in fn decl throws ParseError", () => {
     expect(() => parseSource("fn f() int { return 0; }")).toThrow(ParseError);
   });
+
+  test("missing closing brace throws ParseError", () => {
+    expect(() => parseSource("{ print 1;")).toThrow(ParseError);
+  });
+
+  test("EOF mid-expression throws ParseError", () => {
+    expect(() => parseSource("print 1 +")).toThrow(ParseError);
+  });
+
+  test("empty function body parses OK", () => {
+    const ast = parseSource("fn f() -> int { }");
+    const fn = ast.functions[0] as FuncDecl;
+    expect(fn.body.stmts).toHaveLength(0);
+  });
+
+  test("missing semicolon after assignment throws ParseError", () => {
+    expect(() => parseSource("x = 42")).toThrow(ParseError);
+  });
+
+  test("unterminated paren throws ParseError", () => {
+    expect(() => parseSource("print (1 + 2")).toThrow(ParseError);
+  });
 });

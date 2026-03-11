@@ -398,7 +398,7 @@ class ReturnSignal { constructor(public value: Value) {} }
 
 ### Phase 8: Polish
 
-- [ ] Complete
+- [x] Complete
 
 **Goal**: Clean error messages, all examples verified.
 
@@ -408,5 +408,7 @@ class ReturnSignal { constructor(public value: Value) {} }
 - Improve error messages across all phases for student-friendliness
 - Edge case tests: large numbers, unterminated input, helpful parse errors
 - Final lint + format pass
+
+**Notes**: README rewritten from bun-init boilerplate to a proper project overview with quick start, example program, language features, project structure, and development commands. Parser error messages improved to show "end of input" instead of empty string when EOF is reached unexpectedly (`parsePrimary`, `parseType`). Added 16 edge case tests across all test files: large numbers, multiple comments, empty blocks, missing closing braces, EOF mid-expression, empty function bodies, missing semicolons, unterminated parens, arithmetic on booleans, nested type errors, calling variables as functions, large number arithmetic, negative division truncation, function default return values, deeply nested blocks, and boolean equality. Existing error messages were already student-friendly and required no further changes.
 
 **Verify**: all tests pass, all examples run correctly, lint clean.

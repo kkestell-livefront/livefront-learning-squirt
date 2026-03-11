@@ -245,6 +245,20 @@ describe("tokenize", () => {
     expect(() => tokenize("@")).toThrow(LexError);
   });
 
+  test("large number token", () => {
+    const tok = first("99999999999999999");
+    expect(tok.kind).toBe("NUMBER");
+    expect(tok.value).toBe("99999999999999999");
+  });
+
+  test("multiple consecutive comments", () => {
+    expect(kinds(tokenize("// a\n// b\n42"))).toEqual(["NUMBER", "EOF"]);
+  });
+
+  test("empty block tokens", () => {
+    expect(kinds(tokenize("{}"))).toEqual(["LBRACE", "RBRACE", "EOF"]);
+  });
+
   test("position tracking", () => {
     const tokens = tokenize("print 42;\nprint 7;");
     expect(tokens[0]).toMatchObject({ line: 1, col: 1 });

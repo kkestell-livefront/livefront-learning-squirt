@@ -1,4 +1,4 @@
-# [NAME] Language Specification
+# Squirt Language Specification
 
 ## 1. Overview
 

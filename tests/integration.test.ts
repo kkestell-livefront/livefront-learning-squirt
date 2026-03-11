@@ -17,25 +17,25 @@ async function runFile(path: string): Promise<string[]> {
 }
 
 describe("example programs", () => {
-  test("empty.pl runs without output", async () => {
-    expect(await runFile("examples/empty.pl")).toEqual([]);
+  test("empty.sq runs without output", async () => {
+    expect(await runFile("examples/empty.sq")).toEqual([]);
   });
 
-  test("hello.pl prints 42", async () => {
-    expect(await runFile("examples/hello.pl")).toEqual(["42"]);
+  test("hello.sq prints 42", async () => {
+    expect(await runFile("examples/hello.sq")).toEqual(["42"]);
   });
 
-  test("arithmetic.pl", async () => {
-    const out = await runFile("examples/arithmetic.pl");
+  test("arithmetic.sq", async () => {
+    const out = await runFile("examples/arithmetic.sq");
     expect(out.length).toBeGreaterThan(0);
   });
 
-  test("factorial.pl prints 3628800", async () => {
-    expect(await runFile("examples/factorial.pl")).toEqual(["3628800"]);
+  test("factorial.sq prints 3628800", async () => {
+    expect(await runFile("examples/factorial.sq")).toEqual(["3628800"]);
   });
 
-  test("fizzbuzz.pl produces 20 lines", async () => {
-    const out = await runFile("examples/fizzbuzz.pl");
+  test("fizzbuzz.sq produces 20 lines", async () => {
+    const out = await runFile("examples/fizzbuzz.sq");
     expect(out).toHaveLength(20);
     // First few values: 1, 2, 3(fizz), 4, 5(buzz)
     expect(out[0]).toBe("1");
@@ -45,7 +45,7 @@ describe("example programs", () => {
     expect(out[14]).toBe("0"); // 15 is div by both → print 0
   });
 
-  test("boolean.pl prints 1", async () => {
-    expect(await runFile("examples/boolean.pl")).toEqual(["1"]);
+  test("boolean.sq prints 1", async () => {
+    expect(await runFile("examples/boolean.sq")).toEqual(["1"]);
   });
 });

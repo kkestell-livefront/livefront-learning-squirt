@@ -132,4 +132,22 @@ describe("semantic analysis", () => {
     expect(err).toBeInstanceOf(SemanticError);
     expect(err.message).toContain("Return type mismatch");
   });
+
+  test("arithmetic on booleans", () => {
+    const err = runError("print true + false;");
+    expect(err).toBeInstanceOf(SemanticError);
+    expect(err.message).toContain("requires int operands");
+  });
+
+  test("type error nested inside if body", () => {
+    const err = runError("if (true) { print 1 + true; }");
+    expect(err).toBeInstanceOf(SemanticError);
+    expect(err.message).toContain("requires int operands");
+  });
+
+  test("calling a variable as a function", () => {
+    const err = runError("x = 42; x();");
+    expect(err).toBeInstanceOf(SemanticError);
+    expect(err.message).toContain("Undefined function");
+  });
 });

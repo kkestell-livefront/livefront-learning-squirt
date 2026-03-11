@@ -253,4 +253,24 @@ describe("interpreter", () => {
     `;
     expect(run(src)).toEqual(["27"]);
   });
+
+  test("large number arithmetic", () => {
+    expect(run("print 999999 * 999999;")).toEqual(["999998000001"]);
+  });
+
+  test("negative division truncates toward zero", () => {
+    expect(run("print (0 - 7) / 2;")).toEqual(["-3"]);
+  });
+
+  test("function default return value", () => {
+    expect(run("fn f() -> int { x = 1; } print f();")).toEqual(["0"]);
+  });
+
+  test("deeply nested blocks", () => {
+    expect(run("{ { { print 42; } } }")).toEqual(["42"]);
+  });
+
+  test("boolean equality", () => {
+    expect(run("print false == false;")).toEqual(["true"]);
+  });
 });
