@@ -83,13 +83,13 @@ Each commit adds a vertical slice of functionality across all compiler phases (l
 
 | # | Commit | Feature | Description |
 |---|--------|---------|-------------|
-| 1 | [`547ab0f`](https://github.com/livefront/livefront-learning-squirt/commit/547ab0f) | Project scaffolding | Directory structure, Biome config, Bun scripts, and a smoke test to verify the toolchain |
-| 2 | [`ed514f9`](https://github.com/livefront/livefront-learning-squirt/commit/ed514f9) | End-to-end pipeline stubs | Lexer → Parser → Semantic → Interpreter wired together with stubs; error classes, symbol table, and Environment chain fully implemented |
-| 3 | [`a26f217`](https://github.com/livefront/livefront-learning-squirt/commit/a26f217) | Integer literals and print | First real vertical slice: `print 42;` works end-to-end across all four phases |
-| 4 | [`6266e97`](https://github.com/livefront/livefront-learning-squirt/commit/6266e97) | Arithmetic expressions | Binary operators (`+`, `-`, `*`, `/`), unary negation, and parenthesized grouping via a precedence climbing parser |
-| 5 | [`069eebd`](https://github.com/livefront/livefront-learning-squirt/commit/069eebd) | Variables, booleans, comparisons, and logical operators | Assignment with type inference, `true`/`false`, comparison operators (`==`, `!=`, `<`, `>`), and logical operators (`&&`, `||`, `!`) with short-circuit evaluation |
-| 6 | [`50f0f69`](https://github.com/livefront/livefront-learning-squirt/commit/50f0f69) | Control flow | `if`/`else`, `while` loops, and `{ }` blocks with block scoping, making the language Turing-complete |
-| 7 | [`59dd964`](https://github.com/livefront/livefront-learning-squirt/commit/59dd964) | Functions | `fn` declarations with typed parameters and return types, call expressions, `return` statements, recursion, and isolated call environments |
+| 1 | [`547ab0f`](https://github.com/kkestell-livefront/livefront-learning-squirt/commit/547ab0f) | Project scaffolding | Directory structure, Biome config, Bun scripts, and a smoke test to verify the toolchain |
+| 2 | [`ed514f9`](https://github.com/kkestell-livefront/livefront-learning-squirt/commit/ed514f9) | End-to-end pipeline stubs | Lexer → Parser → Semantic → Interpreter wired together with stubs; error classes, symbol table, and Environment chain fully implemented |
+| 3 | [`a26f217`](https://github.com/kkestell-livefront/livefront-learning-squirt/commit/a26f217) | Integer literals and print | First real vertical slice: `print 42;` works end-to-end across all four phases |
+| 4 | [`6266e97`](https://github.com/kkestell-livefront/livefront-learning-squirt/commit/6266e97) | Arithmetic expressions | Binary operators (`+`, `-`, `*`, `/`), unary negation, and parenthesized grouping via a precedence climbing parser |
+| 5 | [`069eebd`](https://github.com/kkestell-livefront/livefront-learning-squirt/commit/069eebd) | Variables, booleans, comparisons, and logical operators | Assignment with type inference, `true`/`false`, comparison operators (`==`, `!=`, `<`, `>`), and logical operators (`&&`, `||`, `!`) with short-circuit evaluation |
+| 6 | [`50f0f69`](https://github.com/kkestell-livefront/livefront-learning-squirt/commit/50f0f69) | Control flow | `if`/`else`, `while` loops, and `{ }` blocks with block scoping, making the language Turing-complete |
+| 7 | [`59dd964`](https://github.com/kkestell-livefront/livefront-learning-squirt/commit/59dd964) | Functions | `fn` declarations with typed parameters and return types, call expressions, `return` statements, recursion, and isolated call environments |
 
 ## Development
 
